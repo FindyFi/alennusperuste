@@ -260,7 +260,6 @@ Questions to resolve before version 1.0:
 
 1. **Trust anchor.** `https://findy.trustregistry.eu` is a placeholder. Version 1.0 names the federation's real trust anchor, in this Rulebook and in `schema-meta.json`.
 2. **Recognising Kela.** [Chapter 5](#5-trust-anchors) leaves it to the federation to admit only Kela's issuing service. A Relying Party can't yet see from the trust chain alone that an issuer may issue this type; a trust mark for it would let it.
-3. **Attribute-based binding.** [Chapter 4](#4-attestation-usage) binds the attestation to its subject through `Hetu` and the name and date of birth, which TS11's `bindingType` can't express.
 
 [ARF]: https://eudi.dev/latest/
 [Topic 12]: https://eudi.dev/latest/annexes/annex-2/annex-2.02-high-level-requirements-by-topic/
