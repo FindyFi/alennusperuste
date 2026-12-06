@@ -18,7 +18,7 @@ This Rulebook specifies the attestation type *Pensioner's credential* (in Finnis
 
 The attestation says only that a pension paid by Kela is in force. It doesn't say which pension it is or how much it is.
 
-A Pensioner's credential is a non-qualified electronic attestation of attributes (EAA). It is issued by Kela, or by a service provider on Kela's behalf, from Kela's records ([chapter 5](#5-trust-anchors)). Kela is a public sector body responsible for an authentic source, but it doesn't issue this type as an electronic attestation of attributes issued by or on behalf of a public sector body (Pub-EAA) under Article 45f and Annex VII of the [European Digital Identity Regulation].
+A Pensioner's credential is a non-qualified electronic attestation of attributes (EAA). Only Kela issues it ([chapter 5](#5-trust-anchors)). Kela is a public sector body responsible for an authentic source, but it doesn't issue this type as an electronic attestation of attributes issued by or on behalf of a public sector body (Pub-EAA) under Article 45f and Annex VII of the [European Digital Identity Regulation].
 
 The [SD-JWT VC Type Metadata][VCT] published at the `vct` URL in [section 3.2](#32-sd-jwt-vc-based-encoding) carries the display information (names, colours, claim labels in Finnish, Swedish and English, and card templates). This Rulebook adds the rules the type metadata can't express: which claims are mandatory, which may or must be selectively disclosable, validity, holder binding, trust and revocation.
 
@@ -42,7 +42,7 @@ This document uses the terminology of the [ARF]. In addition:
 
 ### 2.1 Introduction
 
-The attributes are flat and few, so that a Relying Party can ask for exactly what it needs. Their names are Finnish, as in the earlier versions of the type.
+The attributes are flat and few, so that a Relying Party can ask for exactly what it needs. The attributes about the pension have Finnish names. The optional attributes about the subject's name and date of birth are those of the [PID Rulebook], under the same names, so that a Relying Party can compare them with a PID.
 
 Regarding ARB_12 of [Topic 12]: an attestation of this type is a non-qualified EAA, so it SHALL NOT carry the `category` claim. [ETSI TS 119 472-1] reserves that claim for QEAA and PuB-EAA (requirement EAA-5.2.2.1-01).
 
@@ -58,7 +58,12 @@ Regarding ARB_12 of [Topic 12]: an attestation of this type is a non-qualified E
 
 ### 2.3 Optional attributes
 
-None.
+| Data Identifier | Definition | Data type | Example value |
+| --- | --- | --- | --- |
+| `name` | The subject's full name. | string | `Maija Liisa Meikäläinen` |
+| `given_name` | All of the subject's first names, as in the [PID Rulebook]. | string | `Maija Liisa` |
+| `family_name` | The subject's surname(s), as in the [PID Rulebook]. | string | `Meikäläinen` |
+| `birth_date` | The subject's date of birth, as in the [PID Rulebook]. | Date | `1952-10-13` |
 
 ### 2.4 Conditional attributes
 
@@ -69,7 +74,7 @@ None.
 | Data Identifier | Definition | Data type | Example value |
 | --- | --- | --- | --- |
 | `vct` | The attestation type, see [section 3.2](#32-sd-jwt-vc-based-encoding). | URI | `https://alennusperuste.todiste.fi/credentials/v3/PensionCredential` |
-| `iss` | The issuer. It SHALL be the issuer's Entity Identifier in the federation of [chapter 5](#5-trust-anchors). | URI | `https://pension.example.fi` |
+| `iss` | The issuer: the URI of the technical service that issues the attestation, not a general URI of Kela such as its website. It SHALL be that service's Entity Identifier in the federation of [chapter 5](#5-trust-anchors). | URI | `https://credentials.kela.example` |
 | `iat` | When the attestation was issued. | number (seconds since the epoch) | `1796544000` |
 
 ### 2.6 Optional metadata
@@ -78,10 +83,10 @@ None.
 | --- | --- | --- | --- |
 | `vct#integrity` | Integrity hash of the type metadata ([W3C SRI]). It SHOULD be present. | string | `sha256-+3DR1JgXsWf3mO0yxhUn9U6nDcjsKSg8uTRupk+3Sx4=` |
 | `cnf` | The public key the attestation is bound to, if the issuer binds it ([chapter 4](#4-attestation-usage)). | JWK | `{"jwk": {"kty": "EC", "crv": "P-256", …}}` |
-| `fed` | The issuer's Entity Identifier in the federation of [chapter 5](#5-trust-anchors). If present, it SHALL equal `iss`. | URI | `https://pension.example.fi` |
+| `fed` | The issuer's Entity Identifier in the federation of [chapter 5](#5-trust-anchors). If present, it SHALL equal `iss`. | URI | `https://credentials.kela.example` |
 | `nbf` | Start of validity. | number | `1796544000` |
 | `jti` | Identifier of the attestation. | string | `urn:uuid:5d2f8a1c-3e7b-4c9d-a6f0-81b4e2c7d935` |
-| `status` | Status information for revocation ([chapter 6](#6-revocation)). | object | `{"status_list": {"idx": 4182, "uri": "https://pension.example.fi/status/1"}}` |
+| `status` | Status information for revocation ([chapter 6](#6-revocation)). | object | `{"status_list": {"idx": 4182, "uri": "https://credentials.kela.example/status/1"}}` |
 
 ### 2.7 Conditional metadata
 
@@ -111,13 +116,13 @@ https://alennusperuste.todiste.fi/credentials/v3/PensionCredential
 
 The URL is unique by construction (ARB_05), and the [Type Metadata][VCT] it resolves to doesn't change: changes are published as a new version under a new URL. The type metadata's SHA-256 integrity value is `sha256-+3DR1JgXsWf3mO0yxhUn9U6nDcjsKSg8uTRupk+3Sx4=`. The earlier versions `credentials/v1/PensionCredential` and `credentials/v2/PensionCredential` are superseded and have no Rulebook.
 
-Each attribute of chapter 2 is encoded as a top-level claim of the same name.
+Each attribute of chapter 2 is encoded as a top-level claim of the same name, except `birth_date`, which is encoded as `birthdate`, as in the [PID Rulebook].
 
 #### Selective disclosure
 
 Following ARB_30:
 
-- `Hetu` SHALL be selectively disclosable. The holder can then prove that they receive a pension without revealing who they are.
+- The claims that identify the subject (`Hetu`, `name`, `given_name`, `family_name` and `birthdate`) SHALL be selectively disclosable. The holder can then prove that they receive a pension without revealing who they are.
 - `Voimassa` and `Muodostettu` MAY be selectively disclosable, at the issuer's choice.
 - The metadata of sections 2.5 to 2.7 SHALL NOT be selectively disclosable, as [SD-JWT VC] requires for `iss`, `nbf`, `exp`, `cnf`, `vct`, `vct#integrity` and `status`. The same applies to `iat` and `fed`. `jti` is the exception: it MAY be selectively disclosable, because an attestation identifier lets Relying Parties link presentations.
 
@@ -125,6 +130,10 @@ Following ARB_30:
 
 | Data Identifier | Attribute identifier | Encoding format | Reference/Notes | Disclosable |
 | --- | --- | --- | --- | --- |
+| `name` | `name` | string | [OIDC], section 5.1 | MUST |
+| `given_name` | `given_name` | string | [OIDC], section 5.1 | MUST |
+| `family_name` | `family_name` | string | [OIDC], section 5.1 | MUST |
+| `birth_date` | `birthdate` | string, `YYYY-MM-DD` | [OIDC], section 5.1; as in the [PID Rulebook] | MUST |
 | `iss` | `iss` | string | [RFC 7519], section 4.1.1 | MUST NOT |
 | `iat` | `iat` | number | [RFC 7519], section 4.1.6 | MUST NOT |
 | `nbf` | `nbf` | number | [RFC 7519], section 4.1.5 | MUST NOT |
@@ -146,7 +155,7 @@ Following ARB_06b, the following claim names are Private Names specific to this 
 | `Muodostettu` | `Muodostettu` | string | Full date, `YYYY-MM-DD` | MAY |
 | `fed` | `fed` | string | The issuer's OpenID Federation Entity Identifier, as [DIIP] uses it | MUST NOT |
 
-Issuers SHALL NOT add other claims about the subject, such as the kind or amount of the pension. Relying Parties SHALL ignore claims they don't understand.
+Issuers SHALL NOT add claims about the subject other than those of chapter 2, such as the kind or amount of the pension. Relying Parties SHALL ignore claims they don't understand.
 
 #### Example
 
@@ -156,7 +165,7 @@ The repository's [example payload](../../../examples/sd-jwt-vc/pensioncredential
 {
   "vct": "https://alennusperuste.todiste.fi/credentials/v3/PensionCredential",
   "vct#integrity": "sha256-+3DR1JgXsWf3mO0yxhUn9U6nDcjsKSg8uTRupk+3Sx4=",
-  "iss": "https://pension.example.fi",
+  "iss": "https://credentials.kela.example",
   "iat": 1796544000,
   "Hetu": "131052-308T",
   "Voimassa": true,
@@ -182,13 +191,13 @@ The reasons are:
 - **Portability.** The holder should be able to move the attestation from one wallet to another. A device-bound attestation can't be moved, only issued again, and a long-lived attestation ([section 2.7](#27-conditional-metadata)) is meant to be kept.
 - **Presentation by a third party.** The subject isn't always the one who presents the attestation. For example, a relative or a carer may buy a discounted ticket for a pensioner.
 
-The subject is identified by `Hetu` instead. A Relying Party that needs to know that the attestation belongs to the person in front of it SHALL request `Hetu` and check it against the person's identity in some other way, for example against the `personal_administrative_number` of a PID presented in the same transaction, or against an identity document that shows the personal identity code. A holder who withholds `Hetu` presents a bearer credential, which proves only that some person receives a pension from Kela.
+The subject is identified by attributes instead: `Hetu`, and the name and date of birth if the issuer includes them. A Relying Party that needs to know that the attestation belongs to the person in front of it SHALL request such attributes and check them against the person's identity in some other way, for example against a PID presented in the same transaction (its `personal_administrative_number`, or its `family_name`, `given_name` and `birth_date`), or against an identity document. A holder who withholds them presents a bearer credential, which proves only that some person receives a pension from Kela.
 
-The personal identity code is personal data whose processing national law restricts (in Finland, section 29 of the Data Protection Act 1050/2018). A Relying Party SHALL request `Hetu` only when it needs to identify the subject and is entitled to process the personal identity code. A Relying Party that only needs to know that a pension is in force, such as a ticket inspector, SHALL NOT request it.
+The personal identity code is personal data whose processing national law restricts (in Finland, section 29 of the Data Protection Act 1050/2018). A Relying Party SHALL request `Hetu` only when it needs to identify the subject and is entitled to process the personal identity code.
 
 This attribute-based binding can't be expressed in the catalogue record: TS11's `bindingType` values `claim`, `key` and `biometric` are forms of cryptographic or biometric binding.
 
-An attestation of this type is not cryptographically bound to another attestation, such as a PID. This Rulebook doesn't use the `cryptographically_bound_to` attribute (ARB_28).
+An attestation of this type is not cryptographically bound to another attestation, such as a PID: there is no approved method for that yet.
 
 The issuer SHALL establish that the person it issues the attestation to is the subject, with electronic identification at level of assurance substantial or high. This Rulebook places no restriction on which Relying Parties may request the attestation. The catalogue record gives the level of security `iso_18045_basic`, because the attestation isn't necessarily bound to a secure device.
 
@@ -197,7 +206,7 @@ The issuer SHALL establish that the person it issues the attestation to is the s
 Trust in issuers of this attestation type is established with [OpenID Federation].
 
 - The trust anchor's Entity Identifier is `https://findy.trustregistry.eu`. **This is a placeholder for version 0.1 and will change in version 1.0.**
-- Only Kela, or a service provider that issues on Kela's behalf from Kela's records, SHALL issue attestations of this type. The trust anchor, or an intermediate authority under it, SHALL admit an issuer of this type only if it is one of these.
+- Only Kela SHALL issue attestations of this type. The trust anchor, or an intermediate authority under it, SHALL admit an issuer of this type only if it is Kela's issuing service.
 - An issuer SHALL be an entity in that federation, with a trust chain that resolves from its Entity Identifier to the trust anchor. Its Entity Identifier SHALL be the `iss` of the attestations it issues.
 - The issuer SHALL publish an Entity Configuration at `/.well-known/openid-federation` under its Entity Identifier, with `authority_hints` leading to the trust anchor. Its `metadata` SHALL include `openid_credential_issuer`, whose `jwks` contains the key that signs the attestation, identified by the `kid` of the attestation's JWT header. It SHOULD also include the same keys in `vc_issuer.jwks`, where [DIIP] looks for them.
 - The issuer SHOULD add the `fed` claim to its attestations.
@@ -231,6 +240,7 @@ This type is a non-qualified EAA, so the requirement for PID, QEAA and PuB-EAA t
 | [European Digital Identity Regulation] | [Regulation (EU) No 910/2014, as amended by Regulation (EU) 2024/1183](https://eur-lex.europa.eu/eli/reg/2014/910/oj/eng) |
 | [EC TS11] | [EC TS11, Specification of interfaces and formats for the catalogue of attributes and the catalogue of attestations](https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/blob/main/docs/technical-specifications/ts11-interfaces-and-formats-for-catalogue-of-attributes-and-catalogue-of-schemes.md) |
 | [ETSI TS 119 472-1] | [ETSI TS 119 472-1 V1.2.1 (2026-02), Electronic Signatures and Trust Infrastructures (ESI); Profiles for Electronic Attestation of Attributes; Part 1: General requirements](https://www.etsi.org/deliver/etsi_ts/119400_119499/11947201/01.02.01_60/ts_11947201v010201p.pdf) |
+| [PID Rulebook] | [EUDI Wallet, PID Rulebook](https://github.com/eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog/blob/main/rulebooks/pid/pid-rulebook.md) |
 | [VCT] | [Pensioner's credential SD-JWT VC Type Metadata, v3](https://alennusperuste.todiste.fi/credentials/v3/PensionCredential) |
 | [SD-JWT VC] | [IETF, SD-JWT-based Verifiable Credentials](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/) |
 | [HAIP] | [OpenID4VC High Assurance Interoperability Profile 1.0](https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0.html) |
@@ -239,6 +249,7 @@ This type is a non-qualified EAA, so the requirement for PID, QEAA and PuB-EAA t
 | [OpenID Federation] | [OpenID Federation 1.0](https://openid.net/specs/openid-federation-1_0.html) |
 | [DIIP] | [Decentralized Identity Interop Profile (DIIP)](https://fidescommunity.github.io/DIIP/) |
 | [Token Status List] | [IETF, Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/) |
+| [OIDC] | [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) |
 | [RFC 7519] | [JSON Web Token (JWT)](https://www.rfc-editor.org/rfc/rfc7519) |
 | [RFC 7800] | [Proof-of-Possession Key Semantics for JWTs](https://www.rfc-editor.org/rfc/rfc7800) |
 | [W3C SRI] | [Subresource Integrity](https://www.w3.org/TR/sri/) |
@@ -248,15 +259,15 @@ This type is a non-qualified EAA, so the requirement for PID, QEAA and PuB-EAA t
 Questions to resolve before version 1.0:
 
 1. **Trust anchor.** `https://findy.trustregistry.eu` is a placeholder. Version 1.0 names the federation's real trust anchor, in this Rulebook and in `schema-meta.json`.
-2. **Issuing on Kela's behalf.** [Chapter 5](#5-trust-anchors) leaves it to the federation to admit only Kela and those issuing on its behalf. A Relying Party can't yet see from the trust chain alone that an issuer may issue this type; a trust mark for it would let it.
-3. **Attribute-based binding.** [Chapter 4](#4-attestation-usage) binds the attestation to its subject through `Hetu`, which TS11's `bindingType` can't express.
-4. **Claim names.** The Finnish claim names are kept from the earlier versions of the type. A later version of the type metadata could add names that are understood across the EU.
+2. **Recognising Kela.** [Chapter 5](#5-trust-anchors) leaves it to the federation to admit only Kela's issuing service. A Relying Party can't yet see from the trust chain alone that an issuer may issue this type; a trust mark for it would let it.
+3. **Attribute-based binding.** [Chapter 4](#4-attestation-usage) binds the attestation to its subject through `Hetu` and the name and date of birth, which TS11's `bindingType` can't express.
 
 [ARF]: https://eudi.dev/latest/
 [Topic 12]: https://eudi.dev/latest/annexes/annex-2/annex-2.02-high-level-requirements-by-topic/
 [European Digital Identity Regulation]: https://eur-lex.europa.eu/eli/reg/2014/910/oj/eng
 [ETSI TS 119 472-1]: https://www.etsi.org/deliver/etsi_ts/119400_119499/11947201/01.02.01_60/ts_11947201v010201p.pdf
 [EC TS11]: https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/blob/main/docs/technical-specifications/ts11-interfaces-and-formats-for-catalogue-of-attributes-and-catalogue-of-schemes.md
+[PID Rulebook]: https://github.com/eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog/blob/main/rulebooks/pid/pid-rulebook.md
 [VCT]: https://alennusperuste.todiste.fi/credentials/v3/PensionCredential
 [SD-JWT VC]: https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/
 [HAIP]: https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0.html
@@ -265,6 +276,7 @@ Questions to resolve before version 1.0:
 [OpenID Federation]: https://openid.net/specs/openid-federation-1_0.html
 [DIIP]: https://fidescommunity.github.io/DIIP/
 [Token Status List]: https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/
+[OIDC]: https://openid.net/specs/openid-connect-core-1_0.html
 [RFC 7519]: https://www.rfc-editor.org/rfc/rfc7519
 [RFC 7800]: https://www.rfc-editor.org/rfc/rfc7800
 [W3C SRI]: https://www.w3.org/TR/sri/
