@@ -26,7 +26,9 @@ import time
 from pathlib import Path
 
 import base58
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 ISSUER = "https://kela.pensiondemo.findy.fi"
 HETU = "131052-308T"  # DVV-published test HETU, not a real person
@@ -88,12 +90,30 @@ def add_claim(node: dict, path, value, disclosures: list):
         add_claim(container, path[1:], value, disclosures)
 
 
-def did_key_from_ed25519(pub_raw: bytes) -> str:
-    # multicodec ed25519-pub (0xed01) + multibase base58btc ('z' prefix)
-    return "did:key:z" + base58.b58encode(bytes([0xED, 0x01]) + pub_raw).decode()
+def did_key_from_p256(pub: ec.EllipticCurvePublicKey) -> str:
+    # multicodec p256-pub (0x1200, varint 0x80 0x24) + compressed point,
+    # multibase base58btc ('z' prefix)
+    point = pub.public_bytes(serialization.Encoding.X962, serialization.PublicFormat.CompressedPoint)
+    return "did:key:z" + base58.b58encode(bytes([0x80, 0x24]) + point).decode()
 
 
-def build(vct: str, claims, priv: Ed25519PrivateKey, kid: str, cnf_jwk: dict):
+def jwk_from_p256(pub: ec.EllipticCurvePublicKey) -> dict:
+    nums = pub.public_numbers()
+    return {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": b64url(nums.x.to_bytes(32, "big")),
+        "y": b64url(nums.y.to_bytes(32, "big")),
+    }
+
+
+def sign_es256(priv: ec.EllipticCurvePrivateKey, data: bytes) -> bytes:
+    # JWS ES256 signatures are raw r || s, not DER
+    r, s = decode_dss_signature(priv.sign(data, ec.ECDSA(hashes.SHA256())))
+    return r.to_bytes(32, "big") + s.to_bytes(32, "big")
+
+
+def build(vct: str, claims, priv: ec.EllipticCurvePrivateKey, kid: str, cnf_jwk: dict):
     now = int(time.time())
     payload = {
         "iss": ISSUER,
@@ -107,9 +127,9 @@ def build(vct: str, claims, priv: Ed25519PrivateKey, kid: str, cnf_jwk: dict):
     for path, value in claims:
         add_claim(payload, path, value, disclosures)
 
-    header = {"typ": "dc+sd-jwt", "alg": "EdDSA", "kid": kid}
+    header = {"typ": "dc+sd-jwt", "alg": "ES256", "kid": kid}
     signing_input = f"{b64url_json(header)}.{b64url_json(payload)}".encode()
-    signature = priv.sign(signing_input)
+    signature = sign_es256(priv, signing_input)
     jwt = f"{signing_input.decode()}.{b64url(signature)}"
 
     # No Key Binding JWT: the trailing '~' after the last Disclosure is
@@ -125,11 +145,10 @@ def main():
         print(f"Unknown version(s): {', '.join(unknown)}. Known: {', '.join(SCHEMAS)}", file=sys.stderr)
         sys.exit(1)
 
-    priv = Ed25519PrivateKey.generate()
-    pub_raw = priv.public_key().public_bytes_raw()
-    did = did_key_from_ed25519(pub_raw)
+    priv = ec.generate_private_key(ec.SECP256R1())
+    did = did_key_from_p256(priv.public_key())
     kid = f"{did}#{did.rsplit(':', 1)[-1]}"
-    cnf_jwk = {"kty": "OKP", "crv": "Ed25519", "x": b64url(pub_raw)}
+    cnf_jwk = jwk_from_p256(priv.public_key())
 
     out_dir = repo_root() / "examples" / "sd-jwt-vc"
     out_dir.mkdir(parents=True, exist_ok=True)
