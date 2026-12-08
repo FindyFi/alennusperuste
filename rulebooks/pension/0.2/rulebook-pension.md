@@ -14,9 +14,8 @@ Ecosystem ([section 1.2](#12-governing-framework))
 [github.com/FindyFi/alennusperuste/issues](https://github.com/FindyFi/alennusperuste/issues)
 
 **Security contact:** members of the Findynet Network report through the Network's incident
-reporting. Anyone else reports privately to Findynet Cooperative through
-[github.com/FindyFi/alennusperuste/security/advisories/new](https://github.com/FindyFi/alennusperuste/security/advisories/new),
-not in a public issue.
+reporting. Anyone else reports to Findynet Cooperative at
+[support@findy.fi](mailto:support@findy.fi), not in a public issue.
 
 **Machine-readable schema:** [`schema-meta.json`](schema-meta.json) (the `SchemaMeta` record of
 [EC TS11], section 4.3)
