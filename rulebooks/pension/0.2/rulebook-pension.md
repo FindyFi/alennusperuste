@@ -7,7 +7,7 @@
 
 **Schema Provider:** Findynet Cooperative
 
-**Governing framework:** the rules of the Findynet Network and of the Discount Eligibility
+**Governing framework:** the rules of the Findynet Network and of the Eligibility Verification
 Ecosystem ([section 1.2](#12-governing-framework))
 
 **Contact and feedback:**
@@ -54,11 +54,11 @@ validity and revocation.
 ### 1.2 Governing framework
 
 Kela, the only issuer of this type, is bound by the rules of the Findynet Network and of the
-Discount Eligibility Ecosystem: the Network's rules through admission to the trust anchor of
+Eligibility Verification Ecosystem: the Network's rules through admission to the trust anchor of
 [chapter 5](#5-trust-anchors), and the Ecosystem's rules as a participant of the Ecosystem.
 The Ecosystem's rules build on the Network's.
 
-Relying Parties that are participants of the Discount Eligibility Ecosystem are bound by the
+Relying Parties that are participants of the Eligibility Verification Ecosystem are bound by the
 same rules. Other Relying Parties are not: for them, the Relying Party requirements of this
 Rulebook describe what a correct verification is, not a contractual obligation.
 
@@ -67,10 +67,10 @@ Rulebook describe what a correct verification is, not a contractual obligation.
 | Who may become an issuer of this type, and how one is removed | [Section 5.2](#52-who-may-issue) (only Kela). Admission to and removal from the federation follow the Findynet Network's rules. |
 | Identification of the subject at issuance | The Findynet Network's rules (electronic identification at assurance level substantial or high, Article 8 of the [European Digital Identity Regulation]). [Section 4.2](#42-identification-of-the-subject) adds how the subject is matched. |
 | Revocation after a mis-issuance or a compromise of a signing key | The Findynet Network's rules. [Section 6.3](#63-when-an-attestation-is-revoked) adds deadlines; [section 7.4](#74-deviations) explains why attestations without `status` can't be revoked. |
-| Reporting security incidents | The Findynet Network's and the Discount Eligibility Ecosystem's rules. Others: the Security contact above. |
+| Reporting security incidents | The Findynet Network's and the Eligibility Verification Ecosystem's rules. Others: the Security contact above. |
 | Issuance and presentation protocols, interoperability profile | The Findynet Network's interoperability profile. [Section 3.2](#32-sd-jwt-vc-based-encoding) specifies this type's encoding. |
 | Trust infrastructure, registration and key rotation | The Findynet Network's rules (its trust registry). [Chapter 5](#5-trust-anchors) specifies how the issuer is found and verified. |
-| Complaints and disputes between participants | The Discount Eligibility Ecosystem's and the Findynet Network's dispute resolution. |
+| Complaints and disputes between participants | The Eligibility Verification Ecosystem's and the Findynet Network's dispute resolution. |
 | Changes to this Rulebook | [Section 7.3](#73-versions-and-changes) |
 
 ### 1.3 Key words
@@ -95,9 +95,9 @@ This document uses the terminology of the [ARF]. In addition:
   personbeteckning) assigned in the Population Information System.
 - **Findynet Network:** the trust network whose trust registry is the trust anchor of
   [chapter 5](#5-trust-anchors). Its rules bind its members.
-- **Discount Eligibility Ecosystem:** the trust ecosystem, within the Findynet Network, of
-  organisations that issue or accept attestations of a person's eligibility for discounts.
-  Its rules bind its participants.
+- **Eligibility Verification Ecosystem:** the trust ecosystem, within the Findynet Network, of
+  organisations that issue or accept attestations of a person's eligibility for benefits such
+  as discounts. Its rules bind its participants.
 
 ## 2 Attestation attributes and metadata
 
@@ -523,7 +523,7 @@ The `SchemaMeta` record in [`schema-meta.json`](schema-meta.json) follows the da
   encoding, or making an optional claim mandatory. Other changes to the rules, such as adding
   an optional claim to chapter 2 or changing a deadline, need only a new Rulebook version.
 - Changes are proposed through the contact address above and decided by the Schema Provider.
-  Within the Discount Eligibility Ecosystem they follow the Ecosystem's change process, which
+  Within the Eligibility Verification Ecosystem they follow the Ecosystem's change process, which
   sets the notice participants get before a change takes effect.
 - Attestations of a superseded type version stay valid and verifiable until they expire or are
   revoked. Earlier Rulebook versions stay published at their URLs.
@@ -573,8 +573,8 @@ Questions to resolve before version 1.0:
 1. **Recognising Kela.** [Section 5.2](#52-who-may-issue) leaves it to the federation to admit
    only Kela's issuing service. A Relying Party can't yet see from the trust chain alone that an
    issuer may issue this type; a trust mark for it would let it.
-2. **Governing framework documents.** The rules of the Findynet Network and of the Discount
-   Eligibility Ecosystem are not yet published. Section 1.2 will name the documents, their
+2. **Governing framework documents.** The rules of the Findynet Network and of the Eligibility
+   Verification Ecosystem are not yet published. Section 1.2 will name the documents, their
    versions and clauses, with links, once they are.
 3. **Acting for the subject.** This version defines neither issuing to nor revocation requests
    from a guardian or a person authorised to act for the subject
